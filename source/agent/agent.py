@@ -1,16 +1,22 @@
-from langchain.tools import tool
 from langchain.agents import create_agent
-from langchain_core.messages import HumanMessage
+from pydantic import BaseModel, Field, PrivateAttr
+from typing import List, Callable
+from langchain_openai import ChatOpenAI
 
 
-class Agent:
+class Agent(BaseModel):
 
-    def __init__(self, llm) -> None:
-        self.llm = llm
-        self.tools = []
+    llm: ChatOpenAI = Field(..., validate_default=False)
+    _system_prompt: str = PrivateAttr(default="")
+    _tools: List[Callable] = PrivateAttr(default_factory=list)
+
+    def add_system_prompt(self, prompt: str):
+        self._system_prompt = prompt
 
     def add_tool(self, tool):
-        self.tools.append(tool)
+        self._tools.append(tool)
 
     def create(self):
-        return create_agent(model=self.llm, tools=self.tools)
+        return create_agent(
+            model=self.llm, tools=self._tools, system_prompt=self._system_prompt
+        )

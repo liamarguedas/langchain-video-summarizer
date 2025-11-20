@@ -1,1 +1,1 @@
-from .base import Search
+from .base import get_video_transcription

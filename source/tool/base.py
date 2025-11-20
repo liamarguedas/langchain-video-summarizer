@@ -1,5 +1,7 @@
 from langchain.tools import tool
 from dotenv import load_dotenv
+from .util import extract_video_id
+import os, requests
 
 load_dotenv()
 
@@ -12,6 +14,32 @@ def get_video_transcription(url: str):
     Args:
         url: str,  the url of the video passed by the user.
     Returns:
-        String video_transcription
+        dict: {
+            video_id: str,
+            language: str,
+            transcript: [
+                {
+                    text:str,
+                    start: float,
+                    duration: float
+                }
+            ]
+        }
     """
-    return None
+
+    VIDEO_ID = extract_video_id(url)
+
+    if VIDEO_ID:
+
+        API_KEY = os.getenv("TRANSCRIPT_API_KEY")
+
+        url = "https://transcriptapi.com/api/v2/youtube/transcript"
+
+        params = {"video_url": VIDEO_ID}
+        headers = {
+            "Authorization": f"Bearer {API_KEY}",
+        }
+
+        response = requests.get(url, params=params, headers=headers)
+
+        return response.json()
